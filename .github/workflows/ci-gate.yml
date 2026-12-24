@@ -67,6 +67,9 @@ jobs:
             gh api --paginate "${api}/commits/${HEAD_SHA}/check-runs?per_page=100" |
               jq -rs --argjson dropped "${dropped}" '[.[].check_runs[]
                   | select(.name != "all-checks-green" and .name != "dependabot-auto-merge")
+                  # Allowed to fail: the canary of dynamiccache.yml. continue-on-error
+                  # keeps its workflow green, but not its check run.
+                  | select(.name != "compat (controller-runtime main)")
                   | select(.check_suite.id | IN($dropped[]) | not)]
                 | group_by([.app.id, .name])[] | max_by(.id)
                 | ["check " + .name, .status, .conclusion // ""] | @tsv' &&
