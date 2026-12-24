@@ -1,0 +1,15 @@
+{
+  "id": "go-dependencies",
+  "title": "Go dependencies",
+  "description": "The modules go.mod requires: what every importer of the library takes on.",
+  "extractor": "go-dependencies",
+  "renderer": "dependencies",
+  "presentation": {
+    "versionAttributes": [
+      "version",
+      "replace",
+      "go",
+      "toolchain"
+    ]
+  }
+}

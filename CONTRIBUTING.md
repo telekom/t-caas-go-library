@@ -50,6 +50,54 @@ make all   # tidy-check, fmt, vet, lint, test, test-examples, reuse-lint, vuln, 
 - Breaking changes must be called out in the PR description (see the
   versioning policy in [README.md](README.md#versioning)).
 
+### Projections
+
+The `Projections` workflow uses
+[githubnext/projections](https://github.com/githubnext/projections) to show what
+a pull request changes beyond its diff. A second workflow posts the result as
+one comment with images and links to interactive viewers. There is no comment
+when no projection changes. The definitions are in `.github/projections/<id>/`:
+
+| Projection | Shows |
+|---|---|
+| `public-api` | Exported Go API of `pkg/`; each change is marked breaking, additive or compatible |
+| `redfish-public-api` | The same for the nested module `pkg/redfish` |
+| `go-dependencies` | Modules that the root `go.mod` requires. Rules: never gofish or `pkg/redfish`; direct dependencies only from the ecosystems in [AGENTS.md](AGENTS.md#rules) |
+| `redfish-go-dependencies` | Modules that `pkg/redfish/go.mod` requires |
+| `workflow-ci` | Jobs of `ci.yml` |
+
+To add a direct dependency outside the allowed ecosystems, add an exception with
+its justification to `.github/projections/go-dependencies/rules.yaml`.
+
+A change never fails the check. A broken structural rule or a projection that
+cannot be extracted does, and `all-checks-green` then blocks the merge.
+
+To run it locally, install the
+[Projections CLI](https://github.com/githubnext/projections/blob/main/docs/setup/install.md)
+and Go. `--trust` runs code from the checkout, so use it only on code you
+have reviewed:
+
+```bash
+projections compare --all --trust origin/main...HEAD   # what your branch changes
+projections view --trust                               # interactive viewer
+projections check -p go-dependencies --no-render
+```
+
+The last command checks the rules and their tests. When you add a rule, add
+cases to `rules.test.yaml` beside it. If it is the first rule of a projection,
+also add that projection to the `projections check` step of the workflow.
+
+Dependabot updates Projections. The version is written only in the `uses:`
+lines: the workflow reads the CLI version from the comment behind the SHA, so
+keep that comment when you edit the line. Changes to
+`projections-pull-request.yml` take effect only after they are merged, because
+GitHub runs it from `main`.
+
+The comment needs a `Projections` run for the base commit. Dependabot
+auto-merges do not start one, so the comment can say that it waits for the base
+branch. The job summary of the pull request's `Projections` run always lists
+the changes.
+
 ### Licensing
 
 Run `make licenses` to check production and test dependency licenses in every
