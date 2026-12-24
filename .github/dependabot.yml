@@ -34,6 +34,20 @@ updates:
     directory: /
     allow:
       - dependency-type: all
+    ignore:
+      # k8s.io 0.38 and kube-openapi from 2026-10 on use
+      # structured-merge-diff/v7. controller-runtime v0.25 uses v6 and does not
+      # compile with them. Drop these entries with controller-runtime v0.26.
+      # Listed one by one: k8s.io/klog/v2 has versions above 0.38.
+      - dependency-name: "k8s.io/api"
+        versions: [">= 0.38.0"]
+      - dependency-name: "k8s.io/apiextensions-apiserver"
+        versions: [">= 0.38.0"]
+      - dependency-name: "k8s.io/apimachinery"
+        versions: [">= 0.38.0"]
+      - dependency-name: "k8s.io/client-go"
+        versions: [">= 0.38.0"]
+      - dependency-name: "k8s.io/kube-openapi"
     cooldown:
       default-days: 3
       semver-major-days: 14
