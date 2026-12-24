@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 Deutsche Telekom AG
+#
+# SPDX-License-Identifier: CC0-1.0
+
+format: projections.rule-tests
+version: 0
+cases:
+  - name: gofish and a foreign direct dependency are reported, agreed and indirect ones are not
+    extraction:
+      protocolVersion: 0
+      schema: graph/v0
+      entities:
+        - {id: project-root, kind: project, label: github.com/telekom/t-caas-go-library}
+        - {id: api, kind: package, label: k8s.io/api}
+        - {id: gofish, kind: package, label: github.com/stmcginnis/gofish}
+        - {id: redfish, kind: package, label: github.com/telekom/t-caas-go-library/pkg/redfish}
+        - {id: logrus, kind: package, label: github.com/sirupsen/logrus}
+      relationships:
+        - {id: a, kind: depends-on, from: project-root, to: api}
+        - {id: b, kind: depends-on, from: project-root, to: gofish, data: {indirect: true}}
+        - {id: c, kind: depends-on, from: project-root, to: redfish, data: {indirect: true}}
+        - {id: d, kind: depends-on, from: project-root, to: logrus}
+    expect:
+      root-module-without-gofish:
+        outcome: violation
+        violations: [{entity: gofish}, {entity: redfish}]
+      direct-dependencies-are-agreed:
+        outcome: violation
+        selected: 2
+        violations: [{from: project-root, to: logrus}]

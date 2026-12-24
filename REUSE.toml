@@ -25,6 +25,7 @@ path = [
   ".github/*.yml",
   ".github/*.md",
   ".github/ISSUE_TEMPLATE/**",
+  ".github/projections/**",
   ".github/CODEOWNERS"
 ]
 precedence = "aggregate"

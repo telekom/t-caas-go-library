@@ -1,0 +1,18 @@
+{
+  "id": "redfish-go-dependencies",
+  "title": "Redfish module Go dependencies",
+  "description": "The modules pkg/redfish/go.mod requires.",
+  "extractor": "go-dependencies",
+  "renderer": "dependencies",
+  "inputs": {
+    "module": "pkg/redfish"
+  },
+  "presentation": {
+    "versionAttributes": [
+      "version",
+      "replace",
+      "go",
+      "toolchain"
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "redfish-public-api",
+  "title": "Redfish module public API",
+  "description": "The exported Go API of the nested module pkg/redfish, classified like the root module's.",
+  "extractor": "go-public-api",
+  "renderer": "api",
+  "comparator": "api-compatibility",
+  "inputs": {
+    "module": "pkg/redfish"
+  },
+  "execution": {
+    "environment": [
+      "HOME",
+      "GOPATH",
+      "GOCACHE",
+      "GOMODCACHE"
+    ]
+  },
+  "presentation": {
+    "versionAttributes": [
+      "value"
+    ]
+  }
+}

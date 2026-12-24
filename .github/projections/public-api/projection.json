@@ -1,0 +1,26 @@
+{
+  "id": "public-api",
+  "title": "Public API",
+  "description": "The exported Go API of the packages under pkg/. Each change is classified as breaking, additive or compatible by the rules of Go's apidiff.",
+  "extractor": "go-public-api",
+  "renderer": "api",
+  "comparator": "api-compatibility",
+  "inputs": {
+    "patterns": [
+      "./pkg/..."
+    ]
+  },
+  "execution": {
+    "environment": [
+      "HOME",
+      "GOPATH",
+      "GOCACHE",
+      "GOMODCACHE"
+    ]
+  },
+  "presentation": {
+    "versionAttributes": [
+      "value"
+    ]
+  }
+}

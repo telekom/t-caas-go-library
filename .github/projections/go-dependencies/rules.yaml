@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: 2026 Deutsche Telekom AG
+#
+# SPDX-License-Identifier: CC0-1.0
+
+format: projections.rules
+version: 0
+recorded-with: {extractor: go-dependencies, version: '1'}
+rules:
+  - id: root-module-without-gofish
+    description: >-
+      The root module requires neither gofish nor pkg/redfish, which is a module
+      of its own so that importers of the library don't acquire gofish.
+    enforcement: required
+    must:
+      select: {kind: package}
+      expression: >-
+        !item.label.startsWith('github.com/stmcginnis/gofish')
+        && item.label != 'github.com/telekom/t-caas-go-library/pkg/redfish'
+      message: prose.code(item.label) + ' belongs in pkg/redfish/go.mod; the root go.mod must not require it.'
+
+  - id: direct-dependencies-are-agreed
+    description: >-
+      Direct dependencies come from the ecosystems AGENTS.md allows. Anything
+      else is an exception here, with its justification as the reason.
+    enforcement: required
+    must:
+      select:
+        to: {kind: package}
+        via: {kind: depends-on, where: '!has(item.data.indirect)'}
+      expression: >-
+        to.label.startsWith('k8s.io/') || to.label.startsWith('sigs.k8s.io/')
+        || to.label.startsWith('go.opentelemetry.io/') || to.label.startsWith('github.com/prometheus/')
+        || to.label.startsWith('github.com/onsi/') || to.label == 'github.com/stretchr/testify'
+      message: prose.code(to.label) + ' is a direct dependency outside the ecosystems AGENTS.md allows.'
+    exceptions:
+      - from: project-root
+        to: package:github.com%2Fgo-logr%2Flogr
+        reason: The logging interface of controller-runtime and client-go.
+      - from: project-root
+        to: package:github.com%2Fopen-policy-agent%2Fcert-controller
+        reason: The certificate rotation that pkg/certrotation sets up.
+      - from: project-root
+        to: package:go4.org%2Fnetipx
+        reason: IP range and prefix arithmetic for pkg/netutil, which net/netip lacks.
+      - from: project-root
+        to: package:golang.org%2Fx%2Ftime
+        reason: The token bucket rate limiter behind pkg/ratelimit, maintained by the Go team.
